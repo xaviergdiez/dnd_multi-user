@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { avatarPlaceholder } from "../data/character";
+import { framingStyle } from "../utils/framing";
+import AvatarFramer from "./AvatarFramer";
 import Icon from "./ui/Icon";
 import SectionCard from "./layout/SectionCard";
 import "./BackgroundPanel.css";
@@ -34,11 +36,14 @@ export default function BackgroundPanel({
   treasure,
   setTreasure,
   avatarUrls,
+  avatarFraming,
+  setAvatarFraming,
   characterProfile,
   setCharacterProfile,
   background,
   setBackground,
   onGenerateAvatar,
+  onUploadAvatar,
   isGeneratingAvatar,
   avatarError,
   credits = 0,
@@ -47,6 +52,8 @@ export default function BackgroundPanel({
 }) {
   const [tab, setTab] = useState("Backstory");
   const dialogRef = useRef(null);
+  const framerRef = useRef(null);
+  const fileRef = useRef(null);
 
   const openConfirm = () => dialogRef.current?.showModal();
   const closeConfirm = () => dialogRef.current?.close();
@@ -87,7 +94,38 @@ export default function BackgroundPanel({
                 src={avatarUrls?.full || avatarPlaceholder}
                 onError={(e) => { e.target.onerror = null; e.target.src = avatarPlaceholder; }}
                 alt={characterProfile?.characterName || "Character, full body"}
+                style={avatarUrls?.full ? framingStyle(avatarFraming?.full) : undefined}
               />
+            </div>
+
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="background-panel__file-input"
+              onChange={(e) => {
+                onUploadAvatar?.(e.target.files?.[0]);
+                e.target.value = ""; // allow re-picking the same file
+              }}
+            />
+            <div className="background-panel__avatar-actions">
+              <button
+                type="button"
+                className="background-panel__regen-btn"
+                onClick={() => fileRef.current?.click()}
+                disabled={isGeneratingAvatar}
+              >
+                ↑ Upload image
+              </button>
+              <button
+                type="button"
+                className="background-panel__regen-btn"
+                onClick={() => framerRef.current?.open()}
+                disabled={!avatarUrls?.full}
+                title={avatarUrls?.full ? undefined : "Upload or generate an image first"}
+              >
+                ⤢ Adjust framing
+              </button>
             </div>
             <button
               type="button"
@@ -95,8 +133,15 @@ export default function BackgroundPanel({
               onClick={openConfirm}
               disabled={isGeneratingAvatar}
             >
-              {isGeneratingAvatar ? "Generating…" : "✦ Generate Avatar"}
+              {isGeneratingAvatar ? "Working…" : "✦ Generate with AI"}
             </button>
+
+            <AvatarFramer
+              ref={framerRef}
+              src={avatarUrls?.full}
+              framing={avatarFraming}
+              setFraming={setAvatarFraming}
+            />
             {needsCredits ? (
               <div className="background-panel__avatar-error">
                 <p>You're out of avatar credits.</p>

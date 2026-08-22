@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { usePersistedState, fetchRemoteState } from "./hooks/usePersistedState";
 import { useMediaQuery } from "./hooks/useMediaQuery";
+import { fileToJpegBase64 } from "./utils/image";
 import {
   profileSeed,
   backgroundSeed,
+  avatarFramingSeed,
   proficiencyBonusSeed,
   combatSeed,
   abilityScoresSeed,
@@ -37,6 +39,7 @@ export default function App({ charId, me }) {
   const [characterProfile, setCharacterProfile] = usePersistedState("characterProfile", profileSeed);
   const [background, setBackground] = usePersistedState("background", backgroundSeed);
   const [avatarUrls, setAvatarUrls] = usePersistedState("avatarUrls", { full: null, crop: null });
+  const [avatarFraming, setAvatarFraming] = usePersistedState("avatarFraming", avatarFramingSeed);
   const [isGeneratingAvatar, setIsGeneratingAvatar] = useState(false);
   const [spellDatabase, setSpellDatabase] = useState([]);
   const [inspiration, setInspiration] = usePersistedState("inspiration", false);
@@ -186,6 +189,34 @@ export default function App({ charId, me }) {
     if (res.ok) window.location.href = (await res.json()).url;
   };
 
+  const handleUploadAvatar = async (file) => {
+    if (!file) return;
+    setIsGeneratingAvatar(true);
+    setAvatarError(null);
+    setNeedsCredits(false);
+    try {
+      const b64 = await fileToJpegBase64(file);
+      const res = await fetch("/api/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ c: charId, mimeType: "image/jpeg", b64 }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setAvatarUrls(data.avatarUrls);
+      } else {
+        setAvatarError(
+          data.error === "image_too_large" ? "That image is too large — try a smaller one." : "Upload failed — try again"
+        );
+      }
+    } catch (err) {
+      setAvatarError("Couldn't read that image file — try a JPEG or PNG.");
+      console.error("Avatar upload failed:", err);
+    } finally {
+      setIsGeneratingAvatar(false);
+    }
+  };
+
   const isWide = useMediaQuery("(min-width: 1100px)");
 
   const cards = [
@@ -251,11 +282,14 @@ export default function App({ charId, me }) {
           treasure={treasure}
           setTreasure={setTreasure}
           avatarUrls={avatarUrls}
+          avatarFraming={avatarFraming}
+          setAvatarFraming={setAvatarFraming}
           characterProfile={characterProfile}
           setCharacterProfile={setCharacterProfile}
           background={background}
           setBackground={setBackground}
           onGenerateAvatar={handleGenerateAvatar}
+          onUploadAvatar={handleUploadAvatar}
           isGeneratingAvatar={isGeneratingAvatar}
           avatarError={avatarError}
           credits={credits}
@@ -295,6 +329,7 @@ export default function App({ charId, me }) {
           characterProfile={characterProfile}
           setCharacterProfile={setCharacterProfile}
           avatarUrls={avatarUrls}
+          avatarFraming={avatarFraming}
           isGeneratingAvatar={isGeneratingAvatar}
         />
 

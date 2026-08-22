@@ -85,6 +85,14 @@ export const currencySeed = { cp: 0, ep: 0, pp: 0, gp: 0, sp: 0 };
 export const equipmentSeed = [];
 export const treasureSeed = [];
 
+// How the portrait is cropped in each view. zoom is a scale factor; x/y are
+// object-position percentages. The header shows a face-focused crop, so it
+// starts zoomed toward the top; the full view starts showing the whole image.
+export const avatarFramingSeed = {
+  header: { zoom: 1.4, x: 50, y: 12 },
+  full: { zoom: 1, x: 50, y: 50 },
+};
+
 // Neutral portrait placeholder — shown until an avatar is generated or synced.
 export const avatarPlaceholder =
   'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23efe9d8"/><circle cx="50" cy="38" r="16" fill="%23c9c0a8"/><path d="M18 94c4-20 16-30 32-30s28 10 32 30z" fill="%23c9c0a8"/></svg>';

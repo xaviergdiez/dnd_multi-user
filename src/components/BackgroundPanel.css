@@ -35,17 +35,38 @@
   max-width: 320px;
 }
 
+/* Fixed aspect so framing has something to crop against, and so portraits of
+   any shape don't shift the layout. */
 .background-panel__portrait {
+  position: relative;
   width: 100%;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-light);
+  background: var(--color-surface-alt);
 }
 
 .background-panel__portrait img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
+}
+
+.background-panel__file-input {
+  display: none;
+}
+
+.background-panel__avatar-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.background-panel__avatar-actions .background-panel__regen-btn {
+  flex: 1;
 }
 
 .background-panel__regen-btn {

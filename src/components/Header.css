@@ -30,15 +30,16 @@
   box-shadow: 4px 0 16px rgba(0, 0, 0, 0.4);
 }
 
+/* Crop/zoom comes from the per-character framing settings (inline style);
+   these are the fallbacks for the placeholder silhouette. */
 .header__portrait img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center;
   display: block;
-  transform: scale(1.5);
 }
 
 .header__portrait-overlay {

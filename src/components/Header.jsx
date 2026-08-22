@@ -1,6 +1,7 @@
 import StatRow from "./ui/StatRow";
 import NumberInput from "./ui/NumberInput";
 import { avatarPlaceholder } from "../data/character";
+import { framingStyle } from "../utils/framing";
 import "./Header.css";
 
 export default function Header({
@@ -17,6 +18,7 @@ export default function Header({
   characterProfile,
   setCharacterProfile,
   avatarUrls,
+  avatarFraming,
   isGeneratingAvatar,
 }) {
   const name = characterProfile?.characterName || "Character";
@@ -31,6 +33,7 @@ export default function Header({
           src={cropUrl || avatarPlaceholder}
           onError={(e) => { e.target.onerror = null; e.target.src = avatarPlaceholder; }}
           alt={name}
+          style={cropUrl ? framingStyle(avatarFraming?.header) : undefined}
         />
         {isGeneratingAvatar && (
           <span className="header__portrait-overlay" aria-label="Generating avatar">
